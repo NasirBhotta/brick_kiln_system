@@ -1,0 +1,640 @@
+PAGES 12
+
+--- PAGE 1 ---
+Brick Kiln Management System (Pakistan) – Scope
+Document
+This scope document outlines a comprehensive desktop (Windows) management application for Pakistani
+brick kilns, built in Flutter . It covers local context, pain points, detailed workflows, features by module (with
+UI/UX notes), data model (ER diagram), roles & permissions, offline/online sync strategy, localization,
+security, backups, reporting/analytics, integrations, nonfunctional requirements, deployment/maintenance,
+testing, and a phased MVP roadmap. Primary sources and local studies are cited throughout. 
+Executive Summary
+Pakistan’s brick industry is vast and informal. The sector employs ~4.5 million people in ~20,000 kilns
+nationwide (concentrated around urban peripheries). Workers produce roughly 45 billion bricks per
+year . Most laborers are migrants living in employer-owned camps; only 7% of them are literate.
+Wage labor is paid by piece-rate (e.g. Rs.960 for 1,000 bricks, half often withheld), and workers routinely
+take advances that create high-interest debt cycles. Child labor is common, and 90%+ of workers are
+effectively in bonded labor. These families face exploitation, debt bondage, no social security, and long
+hours. Owners, by contrast, have minimal formal record-keeping and need better tools for tracking
+production, cash flows, and labor costs. 
+This app will address critical pain points: it will give brick kiln owners and managers a modern system to
+manage inventory, production, sales/purchases, accounts, payroll, labor loans, quality, and reporting,
+while providing transparency for workers’ wages and debts. It will be tailored to the local context (low
+literacy, multiple regional languages, intermittent connectivity, Windows-desktop environment) and will
+support offline data entry with eventual sync. 
+Local Context and Pain Points
+Demographics & Conditions: Pakistan has ~20,000 brick kilns, employing ~4.5M people producing
+~45B bricks/year. Workers (often whole families) mold ~1,000 bricks/day for a meagre wage
+(~₨960 official rate, often halved). Work is back-breaking (sun exposure, coal smoke) and
+labor is tied to debt. A typical kiln worker’s family has ~7–8 members and subsists on ~50% of
+income spent on food. 
+Debt Bondage: Nearly all workers take loans/advances (at high interest) from owners/supervisors;
+the loan amounts and interest are often falsified in books【4†L105-113】. Workers see little of
+their accounts, and as a result remain in chronic debt. Seasonal shocks (illness, crop failure,
+weddings) trigger new loans. The system will include a “Loan/Debtor ledger” to track each worker’s
+advance, interest, repayments, and outstanding balance. 
+1
+1 2
+3 4
+5
+• 
+1
+6 1
+7
+8
+• 
+3
+1
+
+--- PAGE 2 ---
+Seasonal Migration: Kilns largely operate after the monsoon (Sep–May). Most laborers return home
+in summer to work construction or farming. Only ~30% report doing paid work in the off-season
+. This means the app must support seasonal workforce records and allow re-activation of
+worker profiles. 
+Literacy and Technology Access: Only about 7% of brick kiln workers are literate, and most
+work by oral agreement. About 44% own a cell phone (likely basic phones). Consequently,
+the UI must be extremely simple, icon-driven, and localized: primary interface in Urdu (Pakistan’s
+national language) with options for Punjabi, Pashto, Sindhi, etc. as needed (reflecting worker
+origins ). All forms should use large fonts and possibly audio cues for low-literacy users. 
+Infrastructure: Connectivity in rural kiln areas is sporadic. Desktop PCs (Windows) are more
+common in owner offices than smartphones. Thus, the app will be a Windows desktop application
+(Flutter desktop), with offline-first operation (local data storage, sync when online) to support
+remote sites. 
+Local Regulations: Labour laws (bonded labour outlawed, minimum wage set at ~₨960/day) are
+poorly enforced. Owners need the app to ensure compliance (e.g. generate proper payslips/
+invoices, maintain records) and to facilitate transparency (e.g. workers can verify their piece-rate
+totals). 
+Required Business Workflows
+We surveyed existing brick kiln systems (e.g. BrickKilnPlus, eBrickKiln) and standard SME practices. The
+system will cover end-to-end brick kilning operations:
+Raw Material Procurement & Inventory: Track purchase and usage of inputs (clay/sand, coal,
+water , fuel, spare parts). For example, owners need to log trucks of clay/sand delivered (quantity by
+location and date) . The app will maintain Item Ledgers (stock on hand) and alert low
+inventory. 
+Production Tracking (Kiln Operations): Model the brick-making cycle in stages: 
+Molding (“Pathai”): Record bricks molded by each worker (“Pathera”) per day. Calculate piece
+wages accordingly. 
+Drying: Optional logging of bricks set out to dry. 
+Kachi Bhara (Loading): Track bricks loaded into kilns by Kachi carriers . 
+Firing (“Jalayee”): Log each kiln firing event, fuel (coal) used per kiln “line”. Compute fuel
+efficiency (average consumption). 
+Nikasi (Unloading): After firing, record bricks unloaded by unloading laborers and automatically grade
+them (first, second quality etc). This yields the “finished bricks” inventory. In this step the
+system calculates pay for unloaders by count. 
+Labor & Payroll: Manage all worker/contract labor details. 
+• 
+9
+9
+• 2
+10 11
+12
+• 
+• 
+5
+• 
+13 14
+• 
+• 15 16
+• 
+• 17 18
+• 19 20
+• 
+21 22
+• 
+2
+
+--- PAGE 3 ---
+Attendance/Work Logs: Foremen or Jamadar must log daily presence and output for each worker and
+helper . The app provides mobile data-entry (by foreman) for each shift. 
+Wages and Advances: Compute wages as “piece-rate × count” minus any advances. Store every
+advance (loan) made to a worker and repayment. Maintain Debtor Accounts for workers: track
+opening advance balance, new loans, daily deductions, and remaining debt. (E.g. ₨500 advance
+becomes ₨1,000 on books.) 
+Payroll Reports: Generate wage statements, account summaries by employee. 
+Sales & Orders: Record customer orders for bricks. Manage Inventory Outflow: when bricks are
+sold (cash or on credit), deduct from stock by category and by delivery vehicle. Generate sales
+invoices/receipts. Track Debtors (Customers) who owe payment, and credit notes. 
+Include features like “pending orders” and vehicle-wise delivery reports. 
+Purchases & Supplier Management: Record all purchases (fuel, raw materials, parts). Maintain 
+Supplier Ledgers and track payables. Each purchase entry updates inventory levels of raw materials.
+Reports will show total consumption vs. purchase (e.g. coal ledger). 
+Accounting & Finance: Full bookkeeping by standard double-entry: cash, bank, receivables,
+payables, payroll expenses, etc. Generate Day Book, Trial Balance, Profit & Loss, Balance Sheet, and
+age-wise Debtors/Creditors lists. Support multi-warehouse stock summary (e.g. multiple
+storage sheds). Provide voucher entry for all transactions. 
+Quality Control: Allow logging of brick quality inspections. For example, spoiled bricks due to rain
+(“Pamayash”) are recorded by count. Track rejects and their financial loss. 
+Reporting & Analytics: Provide dashboards and reports for: 
+Financials (daily sales, expenses, profitability). 
+Production (bricks produced by period/worker/kiln). 
+Labor (attendance rates, piecework output, wage summaries). 
+Inventory (stock levels, consumption trends). 
+Any reports can be filtered by date range, kiln (if multiple), or location. 
+Each of these workflows corresponds to a module in the system (Inventory, Production, HR, Sales, Purchase,
+Accounting, etc). The scope includes all standard modules of an ERP specialized for brick kilns, as
+documented by existing solutions.
+User Roles & Permissions
+The system will have role-based access control for at least these roles: 
+Owner/Administrator: Full access to all modules and settings. Can create/edit all data, manage
+users, configure master data (items, rates, etc.). 
+• 
+• 
+3
+• 
+• 
+• 23
+• 
+24 25
+• 
+26 27
+• 
+28
+• 
+• 26
+• 
+• 
+• 
+• 
+29 30
+• 
+3
+
+--- PAGE 4 ---
+Operations Manager (Munshi/Manager): Oversees production and labor . Can record production
+data, oversee attendance, disburse advances. Cannot change accounting settings. (The SDPI study
+notes the Munshi’s role in paying advances and checking quality.) 
+Foreman (Jamadar/Supervisor): On-site supervisor . Can log daily worker attendance, brick counts,
+and fuel usage. Can view team’s output and advance balances. Cannot modify sensitive financial
+entries. 
+Accountant/Account Manager: Manages Finance/Accounts module: enters sales, purchases,
+payments, generates reports (P&L, ledgers). Can manage debtor/creditor ledgers. Cannot alter
+production entries. 
+Worker: Individual laborer . The app may include a “worker portal” or simply view-only access where
+each worker can check their attendance record, wage slips, and remaining debt. This promotes
+transparency. (Optionally, workers can have limited login credentials.) 
+Debtor (Guest/Account): In accounting terms, “Debtor” often means a customer who owes
+payment. We will not create a separate user login for every customer; instead, customer accounts
+are managed by accountants. However , if families with loans need to log in, they use the Worker role.
+Each role’s permissions will be clearly defined (e.g. “Foreman can enter production data and advances, but
+not edit company profile”). The UI will show/hide features based on role. 
+Data Model & ER Diagram
+Key entities include: User/Employee, ProductionEntry, AttendanceRecord, InventoryItem,
+PurchaseOrder, SaleOrder, Supplier, Customer, Loan (Advance), Payment, Wage, Product (Brick types),
+etc. Below is a simplified ER diagram (Mermaid) illustrating major tables and relationships: 
+erDiagram
+    USER {
+        int id PK 
+        string name
+        string role
+    }
+    USER ||--o{ ATTENDANCE : records
+    USER ||--o{ PRODUCTION : logs
+    USER ||--o{ LOAN : owes
+    SUPPLIER ||--o{ PURCHASE : orders
+    CUSTOMER ||--o{ SALE : invoices
+    PRODUCT ||--o{ PURCHASE : contained_in
+    PRODUCT ||--o{ SALE : contained_in
+    PRODUCT ||--o{ PRODUCTION : used_in
+    USER ||--o{ WAGE : paid
+    LOAN ||--|{ PAYMENT : covers
+    WAGE ||--|{ PAYMENT : pays
+USER: includes employees of various roles; PK id, role differentiates (owner/manager/foreman/
+accountant/worker). 
+ATTENDANCE: (date, status) belongs to a USER. 
+• 
+31
+• 
+• 
+• 
+• 
+• 
+• 
+4
+
+--- PAGE 5 ---
+PRODUCTION: logs bricks produced/handled by a USER (with fields: date, process type, quantity). 
+LOAN: records advances given to a USER (employee debt); PAYMENT records repayments. 
+SUPPLIER & PURCHASE: each purchase order (fuel, clay) references a supplier and involves
+PRODUCTS. 
+CUSTOMER & SALE: each sale invoice to a customer involves PRODUCTS. 
+WAGE: monthly wage record for a USER; PAYMENT links to bank/cash disbursal. 
+PRODUCT: covers both raw items (clay, coal) and finished bricks (possibly as types/categories). 
+This model supports the required flows (inventory in/out, production by worker , financials, attendance,
+loans, etc.). 
+Feature List by Module (with UI/UX notes)
+Dashboards & Navigation: At login, each user sees a dashboard relevant to their role. Owners see
+KPIs (daily brick output, cash flow chart), Managers see production targets, Accountants see pending
+invoices. A consistent sidebar/menu grants access to modules. Use large icons and local language
+labels. 
+Master Data Management: 
+Company Profile: Kiln name/location, contact, logo (for reports). 
+Users/Employees: CRUD for owner , managers, foremen, workers. Each employee record includes
+name, CNIC, hire date, job (molder , carrier , etc.), piece-rate (if variable), advance balance. Photo or
+QR ID optional. UI: simple form, drop-downs. 
+Inventory Items: Define raw materials (clay, sand, coal, diesel) and finished goods (brick grades).
+Fields: item code, name, unit (ton, piece), reorder level. 
+Customers/Suppliers: Name, contact, address, credit terms. 
+Production Module: 
+Pathai Entry: Foreman logs bricks molded each day by each Pather (squad). UI: date picker + list of
+workers + numeric fields. Generates “Bricks Molded” record. 
+Drying/Pamayash: If needed, record losses (due to rain). UI: simple table entry with brick counts.
+Affects inventory by reducing stock. 
+Kachi Bharai: Log raw bricks loaded into kiln by each loader (Kachi). UI: count per worker , per kiln
+batch. 
+Jalayee (Firing): Record each kiln firing: date, kiln/line number , coal (kg) used. Calculation: auto-calc
+fuel-per-brick. UI: form with drop-down for kiln, numeric input for fuel. 
+Nikasi (Unloading): After kiln cools, log bricks unloaded. UI: list of unloaders + counts.
+Automatically grade bricks (first/second quality) with proportions. Remaining bricks move to “stock”
+by quality. Unloader wages computed = count × piece-rate. 
+• 
+• 
+• 
+• 
+• 
+• 
+1. 
+2. 
+3. 
+4. 
+5. 
+6. 
+7. 
+8. 
+9. 
+10. 
+11. 
+12. 
+5
+
+--- PAGE 6 ---
+UI/UX notes: Use structured data entry screens, possibly touch-friendly. Show summary counts and totals.
+Provide “daily log” views. 
+Labor/HR Module: 
+Attendance: Daily attendance by worker . UI: calendar view per worker or batch entry by foreman. 
+Advances/Loans: Record any cash/physical advance given to a worker . UI: choose worker , amount,
+purpose. Link to Loan ledger (display running balance). 
+Wages/Payroll: Calculate total wages per period (piecework + any overtime). UI: payroll preview
+screen (group by worker). Option to finalize and mark as “paid” (cash/bank) with payment date. Auto-
+deduct loan repayments. 
+Employee Dashboard: Each worker (or foreman on their behalf) can view net wages and loan
+balances. 
+Sales & Inventory Out: 
+Sales Order / Invoice: Create a sale: select customer , brick type, quantity, price. UI: invoice entry
+screen. Payment terms (cash/credit). 
+Delivery/Dispatch: Link invoices to delivery vehicles; record vehicle, date, driver . Auto-update stock. 
+Customer Ledger: Show customer’s outstanding invoices. Auto-generate reminders. 
+Purchases & Inventory In: 
+Purchase Entry: Log supplier invoices (fuel, raw materials). UI: itemized purchase with item, qty, unit
+cost. Updates item stock (coal, etc). 
+Goods Receipt: For raw materials delivered, confirm received quantities. 
+Supplier Ledger: Track amounts owed to each supplier (accounts payable). 
+Inventory Management: 
+Stock Ledger: Real-time stock levels for each item and brick grade. UI: search/filter by item. 
+Valuation: Value of inventory (optional). 
+Alerts: Notify if stock below reorder . 
+Accounting & Finance: 
+Voucher Entry: General accounting entries (e.g. bank deposits, petty cash). 
+Reports: Automated P&L, Balance Sheet, Cash Flow. 
+1. 
+2. 
+3. 
+4. 
+5. 
+6. 
+7. 
+8. 
+9. 
+10. 
+11. 
+12. 
+13. 
+14. 
+15. 
+16. 
+17. 
+18. 
+19. 
+20. 
+6
+
+--- PAGE 7 ---
+Finance Dashboard: Key figures (total sales, expenses, profit). 
+Debtors/Creditors: Lists of unpaid invoices (customers and suppliers). 
+Reporting & Analytics: 
+Production Reports: Total bricks by date/worker/kiln; fuel efficiency; spoilage statistics. 
+Labor Reports: Attendance %, average bricks/day per worker . 
+Financial Reports: Profit/Loss, expense breakdown, outstanding advances, monthly cash flows. 
+Custom Queries: Date-range filters. Export to PDF/Excel. 
+Additional Features: 
+Printing: Printable invoices, receipts, payslips, reports. Support POS printers for receipts. 
+Backup/Restore: UI to backup local DB and restore. Automatic daily backup reminder . 
+Security: Login with OTP via SMS for critical actions (partner with local SMS gateway) and
+option for fingerprint (on Win Hello). Permissions restrict data views. 
+Localization: Interface text in Urdu (with support for Punjabi, Pashto, Sindhi, etc.). Numeric
+formatting per locale (Rs., date formats). 
+Each feature will have acceptance criteria (e.g. payroll: “Given 1000 bricks produced by Ali, then Ali’s wage
+= 960 Rs and loan deduction of X is applied” etc.). (See Acceptance Criteria section below.) 
+Offline/Online Sync Strategy
+The app will follow an offline-first architecture. All data is stored locally (e.g. SQLite or Hive) so the app
+functions without internet. When connectivity is available (e.g. via Wi-Fi), it will sync data with a central
+server (could be a REST API backend or cloud DB). We will implement a repository pattern as per Flutter
+guidelines : the app reads/writes to local database while in the background pushing/pulling to a remote
+server . Data conflicts (e.g. if two foremen update the same worker) will be resolved by timestamps or simple
+“last write wins”. Offline mode ensures rural sites can operate daily and sync reports/ledger entries centrally
+for consolidation. 
+Localization & Language Support
+The UI will support Urdu out of the box (right-to-left text as needed) and allow adding other local
+languages. All field labels, messages, and reports will be translatable. Numerical fields will adapt to Urdu
+numerals if required. UI should avoid complex English terms. Reports and dialogs will display both Urdu
+and English headings for clarity to literate managers. (Punjabi, Pashto, Sindhi strings can be added based
+on client needs.) 
+Security, Backups, and Nonfunctional Requirements
+Authentication: User login with role-based access. Optionally use SMS OTP for first-time login or
+password recovery. Enforce strong local passwords. 
+21. 
+22. 26
+23. 
+24. 
+25. 
+26. 
+27. 
+28. 
+◦ 
+◦ 
+◦ 
+◦ 
+32
+33
+• 
+7
+
+--- PAGE 8 ---
+Authorization: Strict RBAC so that, e.g., a foreman cannot access financial reports, and workers
+cannot alter accounts. 
+Data Encryption: Sensitive local data (like CNIC numbers, financial details) will be encrypted at rest.
+Secure HTTPS for any server communication. 
+Performance/Scalability: The app must handle up to thousands of records (workers, transactions)
+smoothly. Operations (search, report) should be optimized with indexes. Flutter desktop is
+performant; we will ensure UI remains responsive with lazy loading for long lists. For sync, use
+incremental updates. The architecture can scale to multiple kilns (multi-site), by connecting to one or
+more servers. 
+Windows Packaging: Use Flutter’s Windows build. We will distribute via an installer (MSIX or ZIP)
+. The installer bundles the .exe, required DLLs, and the C++ runtime. We may create a self-
+signed certificate for the MSIX package. Updates can be pushed via an internal update server or
+manual installer . 
+Flutter Desktop Constraints: Flutter for Windows supports custom windowing and native menus
+. The UI will use Flutter’s Material (or possibly the new Fluent widgets for Windows look/feel).
+Input controls must be usable with mouse/keyboard. We will ensure accessibility (keyboard
+navigation, screen reader compatibility for Urdu text). 
+Backup: The app will include a backup utility (save DB to external drive/USB). We recommend nightly
+cloud backups. It will warn if disk space is low. 
+Error Handling & Logging: Local log file for debugging. User-facing errors should be user-friendly. 
+Integrations
+Printing: Integrate with Windows print services to print invoices, receipts, and reports on local
+printers. Possibly use PDF generation (for emailing invoices). 
+SMS/Email: Integrate an SMS gateway (like Twilio or local provider) for sending OTPs and payment
+reminders. Email can be used for e-invoices if internet is available. 
+Payment Gateways: Although specifics are open, prepare for integration with local payment APIs
+(e.g. bank transfer , Easypaisa/JazzCash) for receiving payments electronically. At minimum, keep
+track of bank transaction references in the app. 
+CNIC Verification/ NADRA: (Optional) Integrate NADRA verification to validate worker CNICs when
+adding employees. 
+Google Maps/Geo: (Optional) Tag kiln and supplier locations. 
+Testing Strategy
+Unit Tests: Business logic (wage calc, loan interest, stock ledger) will have Dart unit tests. 
+Integration Tests: Test database operations (CRUD) and sync routines. 
+UI Tests: Automated widget tests for critical flows (login, data entry screens). 
+User Acceptance Testing (UAT): Deploy pilot version at one or two brick kilns. Gather feedback on
+usability (especially for low-literacy users). Adjust UI/UX accordingly. 
+Performance Testing: Populate the app with large data (e.g. 1000 workers, 10 years of transactions)
+to ensure UI and reports still load in reasonable time. 
+MVP Roadmap (Phased Development)
+We propose a phased MVP rollout: 
+• 
+• 
+• 
+• 34
+35
+• 
+36
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+8
+
+--- PAGE 9 ---
+gantt
+    title MVP Development Roadmap (2026–2027)
+    dateFormat  YYYY-MM-DD
+    section Phase 1: Core Setup
+    Project Planning           :done,   2026-05-01, 2026-05-15
+    Core App Framework (Flutter setup, DB schema) :done, 2026-05-16, 2026-06-15
+    User & Inventory Modules  :active, 2026-06-16, 2026-07-31
+    section Phase 2: Production & HR
+    Production Workflows (Pathai, Kachi, Jalayee) : 2026-08-01, 50d
+    Attendance & Payroll      : 2026-09-20, 40d
+    Reporting Basics          : 2026-10-30, 30d
+    section Phase 3: Finance & Sync
+    Sales/Invoices & Purchases: 2026-11-30, 40d
+    Accounting Ledger/Reports : 2027-01-10, 40d
+    Offline Sync & Tests      : 2027-02-20, 40d
+    Deployment & Training     : 2027-04-01, 30d
+    Go-Live                   : 2027-05-01, 1d
+Milestones & Deliverables: Each phase ends with a deliverable (e.g. “Production&HR Module complete”).
+Effort estimates per feature (e.g. UI screen + backend logic ~2–5 developer-days each) will be refined during
+planning. Key checkpoints include first data entry, first payroll run, first report generation. 
+Alternative Architecture & Tech Stack Comparison
+Aspect Option A: Desktop-Local
+(Flutter+SQLite)
+Option B: Hybrid Client-
+Server (Flutter+REST API +
+Cloud DB)
+Option C: Web-based
+(React/Vue + Cloud)
+Description
+Standalone Windows app; all
+data local in SQLite; optional
+file sync.
+Desktop app with periodic
+sync to central server via
+REST.
+Web app accessed in
+browser , data in cloud.
+Pros
+Fast local operations; works
+fully offline; no server
+needed.
+Offline capability + central
+backup; multi-site sync.
+No install; central data
+accessible anywhere.
+Cons
+Difficult to consolidate multi-
+kiln data; no real-time
+collaboration.
+More complex (need
+backend & connectivity);
+sync conflicts possible.
+Requires constant
+internet; less control
+over UI.
+Use-case
+Fit
+Single-kiln or offline-first
+scenario; lowest
+infrastructure.
+Best for chain of kilns;
+remote management;
+backups.
+Not ideal for low-
+connectivity, or
+corporate PC use.
+Technology Choice A Choice B Choice C
+UI Framework Flutter (stable desktop)Flutter (desktop + mobile)Flutter (or Electron)34
+9
+
+--- PAGE 10 ---
+Technology Choice A Choice B Choice C
+Local DB SQLite/Moor (SQL) or
+Hive
+SQLite/Hive local +
+Postgres/MySQL on
+server
+SQLite/Hive on client;
+cloud DB (Firebase/SQL)
+Backend None (file-based
+backup)
+Node.js/Go/Django REST
+API Node.js/Django REST
+Sync MechanismManual CSV sync REST API with
+background syncing Continuous cloud sync
+AuthenticationLocal user accounts OAuth2/JWT via serverOAuth2 via server
+Language
+Libraries
+Dart
+internationalization
+(intl)
+Same as A Same
+Reporting ToolsLocal PDF/Excel exportEmbedded charts +
+server reports Browser charts (Chart.js)
+Recommendation: Given rural use and offline needs, Option B (Hybrid) offers a balance: a Flutter desktop
+app (offline-first) with an optional backend for central aggregation and backups. SQLite is proven and
+lightweight; Flutter handles UI and local data well. 
+Prioritized Feature Backlog
+Feature Priority Phase Acceptance Criteria (high-level)
+User Login & Role
+Control High 1 Only valid users with correct credentials can log in to
+their role.
+Master Data (Items,
+Customers) High 1 Admin can add/edit materials, customers; lists
+searchable.
+Raw Material Purchase
+Entry High 1 Enter a purchase, stock updates, supplier ledger
+reflects transaction.
+Brick Molding Entry
+(“Pathai”) High 2 Recording 1000 bricks by Ali results in 1000-count
+logged for Ali.
+Attendance Marking High 2 Foreman marks present/absent; absent workers
+have zero production.
+Kachi Bharai Entry High 2 Logging 500 bricks loaded by courier X deducts 500
+from “dry bricks” stock.
+Firing (Jalayee) LoggingMedium 2 Entering a firing uses coal stock and tags those
+bricks as “baked”.
+Nikasi/Brick UnloadingHigh 2 Unloading 800 first-quality bricks adds 800 to
+finished stock.
+33
+33
+33
+10
+
+--- PAGE 11 ---
+Feature Priority Phase Acceptance Criteria (high-level)
+Worker Loan/Advance
+Ledger High 2 Giving ₨500 advance to worker stores it in his loan
+balance.
+Wage Calculation &
+Payslip High 3 Wage slip shows gross pay and auto-deducted
+advances, matching ledger .
+Sales Invoice & Payment
+Tracking High 3 Creating a sale reduces inventory and shows pending
+amount in customer account.
+Purchase & Supplier
+Ledger Medium 3 Purchase voucher increases item stock; supplier
+balance updates.
+Accounting Reports (P&L,
+Cashflow) Medium 3 P&L report sums all sales and expenses over period
+accurately.
+Offline Data Sync High 3 Data entered offline syncs without loss when internet
+resumes.
+Multilingual UI Medium 3 UI strings switch between English/Urdu without
+layout issues.
+Backup/Restore UtilityMedium 3 User can export entire DB to a file and restore it
+correctly.
+(Priority: High = required for MVP; Medium = nice-to-have in initial release.*) 
+Acceptance Criteria Examples
+For clarity, here are examples of acceptance criteria by feature: 
+Brick Production Logging: “Given worker Ali produces 500 bricks and his piece-rate is 0.96 Rs/brick,
+when the foreman saves the Pathai entry, Ali’s production ledger shows 500 bricks, and his wage = Rs.480.”
+Attendance: “Foreman marks Bilal as present on 2026-06-01. The system records Bilal’s attendance. On
+generating attendance report, Bilal is listed as present for that day.”
+Advance Loan: “Manager gives a cash advance of Rs.1,000 to worker Aisha. The Loan ledger shows
+Aisha’s balance increased by 1000, and subsequent wage calculations deduct this.”
+Sales Invoice: “Clerk issues an invoice of 1,000 bricks at Rs.10 each to Customer Z with 50% paid cash.
+Inventory reduces by 1000 bricks, cash account increases by Rs.5,000, and Customer Z has Rs.5,000 as
+payable.”
+Accounting Report: “Generate P&L for June 2026: it correctly sums all sales and purchases, showing net
+profit (or loss) matching manual calculation.”
+Each feature will be validated by test cases and user walkthroughs matching these criteria.
+Sources: Insights on local conditions come from studies and reports. Workflows and features
+were informed by existing brick kiln software descriptions and best practices for offline-first Flutter
+apps .
+• 
+• 
+• 
+• 
+• 
+2 11 37 1
+13 30
+33 34
+11
+
+--- PAGE 12 ---
+Ending Bonded Labor in Pakistan Brick Kilns - Human Trafficking Search
+https://humantraffickingsearch.org/resource/ending-bonded-labor-in-pakistan-brick-kilns/
+Social Assessment of Brick Kilns
+https://sdpi.org/sdpiweb/publications/files/Social%20Analysis%20of%20Brick%20Production%20.pdf
+The spiralling debt trapping Pakistan’s brick kiln workers | Human Rights | Al Jazeera
+https://www.aljazeera.com/features/2019/10/21/the-spiralling-debt-trapping-pakistans-brick-kiln-workers
+The Unseen Struggle: The Untold Stories of Pakistan’s Brick Kiln Workers - International Christian
+Concern
+https://persecution.org/2023/10/19/the-unseen-struggle-the-untold-stories-of-pakistans-brick-kiln-workers/
+Brick Kiln Software|नंबर 1 ईंट भट्टा सॉफ्टवेयर |Bhatta Software
+https://www.ebrickkiln.com/Brick-kiln-bhatta-software-process.html
+Software for Bhatta | User Friendly Brick Kiln Software | |
+Brickklinplus
+https://brickkilnplus.com/features/
+Brick Kiln Software | Bhatta Software | Brickkilnplus
+https://brickkilnplus.com/
+Offline-first support
+https://docs.flutter .dev/app-architecture/design-patterns/offline-first
+Building Windows apps with Flutter
+https://docs.flutter .dev/platform-integration/windows/building
+1
+2 7 8 9 10 11 12 31
+3 37
+4 5 6
+13 15 17 19 21 24
+14 16 18 20 22 23 25 26 27 28 30
+29
+32 33
+34 35 36
+12
